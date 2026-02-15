@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LEVELUP VIP | Extreme Performance</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+        import { getAuth, GoogleAuthProvider, signInWithPopup } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+        import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+
+        const firebaseConfig = {
+          apiKey: "AIzaSyDD0L9Bb3jCDu-8KZQ4Kz2qC2EoUB6dv64",
+          authDomain: "levelup-vip.firebaseapp.com",
+          projectId: "levelup-vip",
+          storageBucket: "levelup-vip.firebasestorage.app",
+          messagingSenderId: "136483597624",
+          appId: "1:136483597624:web:119e3fa50dd4c2338865cd",
+          measurementId: "G-YBCFYG2W55"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+        const provider = new GoogleAuthProvider();
+
+        window.handleLogin = async () => {
+            try {
+                const result = await signInWithPopup(auth, provider);
+                const user = result.user;
+                await setDoc(doc(db, "users", user.uid), {
+                    name: user.displayName,
+                    email: user.email,
+                    lastSeen: new Date()
+                }, { merge: true });
+
+                document.getElementById('loginPage').classList.add('hidden');
+                document.getElementById('vipDashboard').classList.remove('hidden');
+                document.getElementById('userName').innerText = user.displayName;
+                checkSubscription(user.uid);
+            } catch (error) {
+                alert("Gagal Login! Periksa koneksi atau seting Firebase kamu.");
+            }
+        };
+
+        async function checkSubscription(uid) {
+            const docRef = doc(db, "users", uid);
+            const docSnap = await getDoc(docRef);
+            if (docSnap.exists() && docSnap.data().isPremium === true) {
+                document.getElementById('subStatus').innerText = "VIP PERMANENT ACTIVE";
+                document.getElementById('subStatus').className = "text-[10px] bg-green-500 text-white px-3 py-1 rounded-full font-black shadow-[0_0_15px_rgba(34,197,94,0.5)]";
+                document.getElementById('premiumFeatures').classList.remove('opacity-30', 'pointer-events-none');
+                document.getElementById('priceTable').classList.add('hidden');
+                document.getElementById('activeMark').classList.remove('hidden');
+            }
+        }
+    </script>
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@700&family=Inter:wght@400;900&display=swap');
+        body { background: #020617; color: white; font-family: 'Inter', sans-serif; }
+        .vip-font { font-family: 'Orbitron', sans-serif; }
+        .cyber-card { background: rgba(15, 23, 42, 0.8); backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 1.5rem; }
+        .gold-border { border: 2px solid #eab308; box-shadow: 0 0 20px rgba(234, 179, 8, 0.2); }
+        .btn-glow:active { transform: scale(0.95); }
+    </style>
+</head>
+<body class="p-6 max-w-md mx-auto min-h-screen flex flex-col justify-center">
+
+    <div id="loginPage" class="text-center">
+        <div class="mb-8 relative inline-block">
+            <div class="w-24 h-24 bg-yellow-500 rounded-3xl flex items-center justify-center rotate-12 shadow-[0_0_50px_rgba(234,179,8,0.4)]">
+                <i class="fas fa-bolt text-4xl text-black -rotate-12"></i>
+            </div>
+        </div>
+        <h1 class="text-4xl font-black vip-font tracking-tighter mb-2">LEVELUP <span class="text-yellow-500">VIP</span></h1>
+        <p class="text-slate-400 text-xs mb-10 tracking-[0.2em] uppercase font-bold">Performance Engine 2026</p>
+        <button onclick="handleLogin()" class="w-full bg-white text-black font-black py-5 rounded-2xl flex items-center justify-center gap-3 btn-glow transition-all">
+            <img src="https://www.google.com/favicon.ico" class="w-6"> Login with Google
+        </button>
+    </div>
+
+    <div id="vipDashboard" class="hidden">
+        <div class="flex justify-between items-end mb-8">
+            <div>
+                <p class="text-[10px] text-yellow-500 font-black uppercase tracking-widest">Logged In As</p>
+                <h2 id="userName" class="text-xl font-black italic">User</h2>
+            </div>
+            <div id="subStatus" class="text-[10px] bg-slate-800 text-slate-400 px-3 py-1 rounded-full font-black uppercase">Free Member</div>
+        </div>
+
+        <div class="cyber-card p-5 mb-6 border-l-4 border-yellow-500">
+            <div class="flex justify-between items-center mb-4 text-[10px] font-bold text-slate-500 uppercase">
+                <span>Core Optimizer v4.0</span>
+                <span class="text-green-400 animate-pulse">Online</span>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+                <div class="bg-black/40 p-3 rounded-xl border border-white/5">
+                    <p class="text-[8px] text-slate-500 uppercase mb-1">FPS Status</p>
+                    <p class="text-xs font-black">STABILIZED</p>
+                </div>
+                <div class="bg-black/40 p-3 rounded-xl border border-white/5">
+                    <p class="text-[8px] text-slate-500 uppercase mb-1">Heat Control</p>
+                    <p class="text-xs font-black">COOLING</p>
+                </div>
+            </div>
+        </div>
+
+        <div id="premiumFeatures" class="opacity-30 pointer-events-none space-y-3 mb-8">
+            <div class="bg-white/5 p-5 rounded-2xl flex items-center justify-between border border-white/5">
+                <div class="flex items-center gap-4">
+                    <div class="w-10 h-10 bg-yellow-500/10 rounded-full flex items-center justify-center">
+                        <i class="fas fa-microchip text-yellow-500"></i>
+                    </div>
+                    <div>
+                        <p class="text-sm font-black italic text-yellow-500">Unlock 90/120 FPS</p>
+                        <p class="text-[9px] text-slate-500 uppercase font-bold tracking-tighter">Bypass System Limit</p>
+                    </div>
+                </div>
+                <i class="fas fa-lock text-xs text-slate-600"></i>
+            </div>
+        </div>
+
+        <div id="priceTable" class="space-y-4">
+            <h3 class="text-center text-[10px] font-black uppercase tracking-[0.3em] text-slate-500 mb-4">Choose Your Power</h3>
+            
+            <div class="grid grid-cols-2 gap-3">
+                <a href="https://wa.me/6282218337722?text=Halo%20Admin,%20saya%20mau%20beli%20Paket%207%20Hari" class="cyber-card p-4 text-center border-white/10 hover:border-yellow-500 transition-all active:scale-95">
+                    <p class="text-[8px] font-bold text-slate-400 uppercase">Weekly</p>
+                    <p class="text-lg font-black">Rp 15k</p>
+                    <p class="text-[8px] text-slate-500 mt-1">7 Days Access</p>
+                </a>
+                <a href="https://wa.me/6282218337722?text=Halo%20Admin,%20saya%20mau%20beli%20Paket%2030%20Hari" class="cyber-card p-4 text-center border-white/10 hover:border-yellow-500 transition-all active:scale-95">
+                    <p class="text-[8px] font-bold text-slate-400 uppercase">Monthly</p>
+                    <p class="text-lg font-black font-black text-yellow-500">Rp 35k</p>
+                    <p class="text-[8px] text-slate-500 mt-1 text-yellow-500/50">Most Popular</p>
+                </a>
+            </div>
+
+            <a href="https://wa.me/6282218337722?text=Halo%20Admin,%20saya%20mau%20beli%20Paket%20PERMANENT" class="block cyber-card p-5 text-center gold-border bg-gradient-to-r from-yellow-500/10 to-transparent btn-glow transition-all">
+                <p class="text-[10px] font-black text-yellow-500 uppercase tracking-widest">Sultan Edition</p>
+                <p class="text-3xl font-black mb-1">Rp 100.000</p>
+                <p class="text-[9px] font-bold text-slate-400 uppercase italic">Lifetime Access • Auto-Update • Priority Support</p>
+            </a>
+        </div>
+
+        <div id="activeMark" class="hidden text-center py-10">
+            <div class="w-16 h-16 bg-green-500/20 rounded-full flex items-center justify-center mx-auto mb-4 border border-green-500">
+                <i class="fas fa-check text-2xl text-green-500"></i>
+            </div>
+            <p class="text-xs font-black text-green-500 uppercase tracking-widest">You are a VIP Member</p>
+        </div>
+    </div>
+
+</body>
+</html>
